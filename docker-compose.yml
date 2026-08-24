@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: shopsphere_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: shopsphere
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_USER: shopsphere_user
+      MYSQL_PASSWORD: shopsphere_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  web:
+    build: .
+    container_name: shopsphere_web
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=mysql+pymysql://shopsphere_user:shopsphere_password@db:3306/shopsphere
+      - SECRET_KEY=9a4f2c8d3b7a1e5f8c6b4d2e1a3f5c7b9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:
